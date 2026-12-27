@@ -2,7 +2,7 @@
     =====================================
     generator=datazen
     version=3.2.4
-    hash=253c0964ea2445c99cbcbc8c0d0210a1
+    hash=5c9e42cf2305433a7db6539dc1a2ef36
     =====================================
 -->
 
@@ -152,6 +152,13 @@ variables: paths
 Manifests themselves are
 [Jinja](https://jinja.palletsprojects.com/en/2.11.x/) templates that are
 rendered with the data contained in this key.
+
+Use `__root_relative__` to refer to the root manifest's directory from
+any included file, even without a `params` section. For example, if
+`manifest.yaml` includes `includes/child.yaml`, the value is `.` in
+the root manifest and `..` in the child. In the child, use
+`templates: ["{{ __root_relative__ }}/templates"]`
+to load templates from the root directory.
 
 
 ```
