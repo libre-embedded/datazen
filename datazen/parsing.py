@@ -38,9 +38,14 @@ def dedup_dict_lists(data: GenericDict) -> GenericDict:
 
 
 def template_preprocessor_factory(
-    variables: GenericStrDict, is_template: bool, stack: ExitStack
+    variables: GenericStrDict,
+    is_template: bool,
+    stack: ExitStack,
+    defaults: GenericStrDict | None = None,
 ) -> StreamProcessor:
     """Create a stream-processing function for data decoding."""
+
+    defaults = defaults or {}
 
     def processor(stream: DataStream) -> DataStream:
         """
@@ -49,9 +54,12 @@ def template_preprocessor_factory(
         stream.
         """
 
-        if variables and is_template:
-            template = jinja2.Template(stream.read())
-            stream = stack.enter_context(StringIO(template.render(variables)))
+        if is_template and (variables or defaults):
+            source = stream.read()
+            # Keep parameter-free files literal unless they use a default.
+            if variables or any(key in source for key in defaults):
+                source = jinja2.Template(source).render(defaults | variables)
+            stream = stack.enter_context(StringIO(source))
 
         return stream
 
@@ -65,6 +73,7 @@ def load(
     expect_overwrite: bool = False,
     is_template: bool = True,
     logger: logging.Logger = LOG,
+    template_defaults: GenericStrDict | None = None,
     **kwargs,
 ) -> LoadResult:
     """
@@ -80,7 +89,7 @@ def load(
                 path,
                 logger,
                 preprocessor=template_preprocessor_factory(
-                    variables, is_template, stack
+                    variables, is_template, stack, template_defaults
                 ),
                 **kwargs,
             )

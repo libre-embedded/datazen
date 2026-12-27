@@ -158,8 +158,19 @@ class ManifestEnvironment(ConfigEnvironment, TemplateEnvironment):
             path = os.path.join(manifest_dir, path)
         files.append(os.path.abspath(path))
 
+        rel_path = os.path.dirname(path)
+        root_dir = os.path.dirname(files[0])
+        try:
+            root_relative = os.path.relpath(root_dir, rel_path)
+        except ValueError:
+            # Windows paths on different drives have no relative path.
+            root_relative = root_dir
+        defaults = {"__root_relative__": root_relative.replace(os.sep, "/")}
+
         # load raw data
-        curr_manifest, loaded, _ = load_raw(path, params, {})
+        curr_manifest, loaded, _ = load_raw(
+            path, params, {}, template_defaults=defaults
+        )
 
         # update params, load again so we can use self-referential params
         if loaded and "params" in curr_manifest:
@@ -171,13 +182,14 @@ class ManifestEnvironment(ConfigEnvironment, TemplateEnvironment):
                     ),
                 ]
             )
-            curr_manifest, loaded, _ = load_raw(path, params, {})
+            curr_manifest, loaded, _ = load_raw(
+                path, params, {}, template_defaults=defaults
+            )
 
         if not loaded:
             return curr_manifest, False
 
         # load the data directories before resolving includes
-        rel_path = os.path.dirname(path)
         self.load_dirs(
             curr_manifest,
             rel_path,
