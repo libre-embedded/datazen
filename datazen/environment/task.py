@@ -9,6 +9,7 @@ from collections.abc import Callable
 from copy import deepcopy
 import logging
 import os
+from stat import S_IMODE
 from time import perf_counter_ns
 
 # third-party
@@ -304,6 +305,15 @@ class TaskEnvironment(ManifestCacheEnvironment):
         result = result.with_time(perf_counter_ns() - start)
         result.log(task, logger)
         return result
+
+
+def apply_output_mode(path: str | None, entry: GenericStrDict) -> None:
+    """Set the requested file permissions, also on cached outputs."""
+
+    if path is not None and "output_mode" in entry:
+        mode = int(entry["output_mode"], 8)
+        if S_IMODE(os.stat(path).st_mode) != mode:
+            os.chmod(path, mode)
 
 
 def get_dep_list(entry: GenericStrDict) -> list[str]:

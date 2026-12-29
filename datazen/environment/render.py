@@ -15,7 +15,11 @@ from vcorelib.paths import get_file_ext, rel
 # internal
 from datazen import GLOBAL_KEY, to_private
 from datazen.environment.base import TaskResult, dep_slug_unwrap
-from datazen.environment.task import TaskEnvironment, get_path
+from datazen.environment.task import (
+    TaskEnvironment,
+    apply_output_mode,
+    get_path,
+)
 from datazen.fingerprinting import build_fingerprint
 from datazen.load import data_added
 from datazen.targets import resolve_dep_data
@@ -158,6 +162,7 @@ class RenderEnvironment(TaskEnvironment):
             # don't write a file, if requested
             if path is not None:
                 with open(path, "w", encoding="utf-8") as render_out:
+                    apply_output_mode(path, entry)
                     render_out.write(fprint)
                     render_out.write(render_str)
 
@@ -259,6 +264,7 @@ class RenderEnvironment(TaskEnvironment):
             entry["name"], path, change_criteria, deps_changed, load_checks
         ):
             logger.debug("render '%s' satisfied, skipping", entry["name"])
+            apply_output_mode(path, entry)
             return TaskResult(True, False)
 
         return self.perform_render(template, templates, path, entry, dep_data)
