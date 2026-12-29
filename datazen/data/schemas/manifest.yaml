@@ -1,7 +1,7 @@
 # =====================================
 # generator=datazen
 # version=3.2.5
-# hash=96b5e887b1d934d78879c6fedf46154a
+# hash=c6e57e4c41c82532cce305c4e0619b1e
 # =====================================
 ---
 default_dirs:
@@ -50,6 +50,9 @@ compiles:
         type: string
       output_dir:
         type: string
+      output_mode:
+        type: string
+        regex: '^0?[0-7]{3}$'
       index_path:
         type: string
       merge_deps:
@@ -100,6 +103,9 @@ renders:
         type: string
       output_path:
         type: string
+      output_mode:
+        type: string
+        regex: '^0?[0-7]{3}$'
       no_dynamic_fingerprint:
         type: boolean
       no_file:

@@ -2,7 +2,7 @@
     =====================================
     generator=datazen
     version=3.2.5
-    hash=fb52faf23ac4856be8bd252141de531e
+    hash=d6a294c0d2533e41969bea0bfb72f902
     =====================================
 -->
 
@@ -173,7 +173,10 @@ default_target:
 ```
 ## Compiles
 
-Target definitions for compilation tasks.
+Target definitions for compilation tasks. Set `output_mode` to a quoted
+octal string such as `"0640"` to set the output file's permissions.
+If omitted, the file keeps its normal permissions.
+
 
 ```
 compiles:
@@ -198,6 +201,9 @@ compiles:
         type: string
       output_dir:
         type: string
+      output_mode:
+        type: string
+        regex: '^0?[0-7]{3}$'
       index_path:
         type: string
       merge_deps:
@@ -235,6 +241,12 @@ Target definitions for render tasks. Renders can create output files
 based on [Jinja](https://jinja.palletsprojects.com/en/2.11.x/) templates,
 or just String data to be used as a dependency for another task.
 
+Set `output_mode` to a quoted octal string such as `"0755"` to make
+a generated script executable on POSIX. As with compiles, only the
+three read/write/execute digits are accepted, with an optional leading
+zero. Permissions are reapplied on cache hits. On Windows, only the
+read-only flag can be changed. A render with `no_file: true` skips this step.
+
 
 ```
 renders:
@@ -261,6 +273,9 @@ renders:
         type: string
       output_path:
         type: string
+      output_mode:
+        type: string
+        regex: '^0?[0-7]{3}$'
       no_dynamic_fingerprint:
         type: boolean
       no_file:
