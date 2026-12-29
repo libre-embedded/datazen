@@ -5,8 +5,11 @@ datazen - Tests for the 'RenderEnvironment' class mixin.
 # built-in
 import os
 
+# third-party
+import jinja2
+
 # module under test
-from datazen.environment.integrated import from_manifest
+from datazen.environment.integrated import Environment, from_manifest
 
 # internal
 from ..resources import get_resource, injected_content, scoped_environment
@@ -80,3 +83,31 @@ def test_render_common_template_dep():
             assert new_env.group("render_test") == (True, False)
 
             new_env.restore_cache()
+
+
+def test_render_error_context(caplog, tmp_path):
+    """Identify the failing template and keep the caller's data clean."""
+    (tmp_path / "example.j2").write_text("line one\n{{ missing }}")
+    template = jinja2.Environment(
+        loader=jinja2.FileSystemLoader(tmp_path),
+        undefined=jinja2.StrictUndefined,
+    ).get_template("example.j2")
+    data = {}
+    entry = {"name": "report", "indent": 0}
+    result = Environment().perform_render(template, {}, None, entry, data)
+    assert not result.success
+    assert "report" in caplog.text
+    assert "example.j2:2" in caplog.text
+    assert "missing" in caplog.text
+    assert data == {}
+
+
+def test_template_syntax_error(caplog):
+    """Show the source location even when loading fails before rendering."""
+    with scoped_environment() as env:
+        with injected_content("templates/test.md.j2") as source:
+            source.write("first line\n{% broken %}\n")
+            source.flush()
+            assert not env.render("test.md").success
+    assert "test.md.j2:2" in caplog.text
+    assert "broken" in caplog.text
