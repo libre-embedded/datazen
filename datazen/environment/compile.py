@@ -13,7 +13,7 @@ from vcorelib.paths import rel
 # internal
 from datazen.compile import get_compile_output, str_compile
 from datazen.environment.base import TaskResult
-from datazen.environment.task import TaskEnvironment
+from datazen.environment.task import TaskEnvironment, apply_output_mode
 from datazen.paths import advance_dict_by_path
 from datazen.targets import resolve_dep_data
 
@@ -89,10 +89,12 @@ class CompileEnvironment(TaskEnvironment):
             deps_changed,
         ):
             logger.debug("compile '%s' satisfied, skipping", entry["name"])
+            apply_output_mode(path, entry)
             return TaskResult(True, False)
 
         mode = "a" if "append" in entry and entry["append"] else "w"
         with open(path, mode, encoding="utf-8") as out_file:
+            apply_output_mode(path, entry)
             if "key" in entry:
                 data = data.get(str(entry["key"]), {})
             out_file.write(str_compile(data, output_type))
