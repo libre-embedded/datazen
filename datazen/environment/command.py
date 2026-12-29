@@ -53,8 +53,11 @@ class CommandEnvironment(TaskEnvironment):
         if "file" in entry:
             file_exists = os.path.isfile(get_path(entry, "file"))
         force = "force" in entry and entry["force"]
-        if not force and (
-            not deps_changed and file_exists and entry["name"] in task_data
+        if (
+            not force
+            and not deps_changed
+            and file_exists
+            and task_data.get(entry["name"], {}).get("returncode") == "0"
         ):
             return TaskResult(True, False)
 
@@ -71,8 +74,20 @@ class CommandEnvironment(TaskEnvironment):
         program = program.replace("/", "\\") if is_windows() else program
 
         program, args = reconcile_platform(program, cmd)
-        with log_time(logger, "Running '%s' with args: %s.", program, args):
-            result = subprocess.run([program] + args, capture_output=True)
+        try:
+            with log_time(
+                logger, "Running '%s' with args: %s.", program, args
+            ):
+                result = subprocess.run([program] + args, capture_output=True)
+        except OSError as exc:
+            task_data.pop(entry["name"], None)
+            logger.error(
+                "command '%s' could not start '%s': %s",
+                entry["name"],
+                entry["command"],
+                exc,
+            )
+            return TaskResult(False, False)
 
         task_data[entry["name"]] = defaultdict(str)
         data = task_data[entry["name"]]
@@ -92,12 +107,14 @@ class CommandEnvironment(TaskEnvironment):
 
         # log information about failures
         if result.returncode != 0:
-            logger.error("command '%s' failed!", entry["command"])
-            logger.error("args: %s", ", ".join(result.args))
-            logger.error("exit: %d", result.returncode)
-            logger.error("stdout:")
-            print(data["stdout"])
-            logger.error("stderr:")
-            print(data["stderr"])
+            logger.error(
+                "command '%s' (%s) failed with exit code %d",
+                entry["name"],
+                entry["command"],
+                result.returncode,
+            )
+            for stream in ("stdout", "stderr"):
+                if data[stream]:
+                    logger.error("%s: %s", stream, data[stream].rstrip())
 
         return TaskResult(result.returncode == 0, True)
