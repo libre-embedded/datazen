@@ -5,6 +5,7 @@ datazen - An environment extension that exposes rendering capabilities.
 # built-in
 import logging
 import os
+from traceback import extract_tb
 from typing import cast
 
 # third-party
@@ -64,11 +65,12 @@ def get_render_str(
         data[GLOBAL_KEY] = data
         global_added = True
 
-    result = template.render(data).rstrip()
-
-    if global_added:
-        assert data is not None
-        del data[GLOBAL_KEY]
+    try:
+        result = template.render(data).rstrip()
+    finally:
+        if global_added:
+            assert data is not None
+            del data[GLOBAL_KEY]
 
     # add indents if requested
     result = indent_str(result, indent, newline)
@@ -108,7 +110,7 @@ class RenderEnvironment(TaskEnvironment):
         super().__init__(**kwargs)
         self.handles["renders"] = self.valid_render
 
-    def perform_render(
+    def perform_render(  # pylint: disable=too-many-locals
         self,
         template: jinja2.Template,
         all_templates: dict[str, jinja2.Template],
@@ -169,8 +171,18 @@ class RenderEnvironment(TaskEnvironment):
             # save the output into a dict for consistency
             self.store_render(entry, out_data)
         except jinja2.exceptions.TemplateError as exc:
+            # Jinja rewrites template frames to refer to the original files.
+            location = template.filename
+            for frame in reversed(extract_tb(exc.__traceback__)):
+                if frame.filename.endswith(".j2"):
+                    location = f"{frame.filename}:{frame.lineno}"
+                    break
             logger.error(
-                "couldn't render '%s' to '%s': %s", entry["name"], path, exc
+                "couldn't render '%s' from %s%s: %s",
+                entry["name"],
+                location,
+                f" to '{path}'" if path else "",
+                exc,
             )
             return TaskResult(False, False)
 
@@ -209,7 +221,17 @@ class RenderEnvironment(TaskEnvironment):
             entry["indent"] = 0
 
         # load templates
-        templates = self.cached_load_templates(namespace)
+        try:
+            templates = self.cached_load_templates(namespace)
+        except jinja2.TemplateSyntaxError as exc:
+            logger.error(
+                "couldn't load templates for '%s' at %s:%d: %s",
+                entry["name"],
+                exc.filename or exc.name,
+                exc.lineno,
+                exc.message,
+            )
+            return TaskResult(False, False)
 
         temp_name = entry["name"]
         if entry.get("key"):
@@ -218,7 +240,7 @@ class RenderEnvironment(TaskEnvironment):
         if temp_name not in templates:
             logger.error(
                 "no template for key '%s' found, options: %s",
-                entry["name"],
+                temp_name,
                 list(templates.keys()),
             )
             return TaskResult(False, False)
