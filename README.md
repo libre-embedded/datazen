@@ -1,12 +1,12 @@
 <!--
     =====================================
     generator=datazen
-    version=3.2.5
-    hash=d6a294c0d2533e41969bea0bfb72f902
+    version=3.3.0
+    hash=c15c2629cc0cc06aa5fdb044691ac639
     =====================================
 -->
 
-# datazen ([3.2.5](https://pypi.org/project/datazen/))
+# datazen ([3.3.0](https://pypi.org/project/datazen/))
 
 [![python](https://img.shields.io/pypi/pyversions/datazen.svg)](https://pypi.org/project/datazen/)
 ![Build Status](https://github.com/libre-embedded/datazen/workflows/Python%20Package/badge.svg)
@@ -245,7 +245,8 @@ Set `output_mode` to a quoted octal string such as `"0755"` to make
 a generated script executable on POSIX. As with compiles, only the
 three read/write/execute digits are accepted, with an optional leading
 zero. Permissions are reapplied on cache hits. On Windows, only the
-read-only flag can be changed. A render with `no_file: true` skips this step.
+read-only flag can be changed. A render with `no_file: true` skips this
+step.
 
 
 ```

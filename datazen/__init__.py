@@ -1,7 +1,7 @@
 # =====================================
 # generator=datazen
-# version=3.2.5
-# hash=f3897fd1b0469a3433ac7b34f4c4c17c
+# version=3.3.0
+# hash=517a1285cb1ac46b7c26f318b0854095
 # =====================================
 
 """
@@ -10,7 +10,7 @@ Useful defaults and other package metadata.
 
 DESCRIPTION = "Compile and render schema-validated configuration data."
 PKG_NAME = "datazen"
-VERSION = "3.2.5"
+VERSION = "3.3.0"
 
 # datazen-specific content.
 DEFAULT_TYPE = "yaml"
