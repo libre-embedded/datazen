@@ -4,6 +4,7 @@ datazen - Tests for the 'RenderEnvironment' class mixin.
 
 # built-in
 import os
+from typing import Any
 
 # third-party
 import jinja2
@@ -92,22 +93,24 @@ def test_render_error_context(caplog, tmp_path):
         loader=jinja2.FileSystemLoader(tmp_path),
         undefined=jinja2.StrictUndefined,
     ).get_template("example.j2")
-    data = {}
+    data: dict[str, Any] = {}
     entry = {"name": "report", "indent": 0}
     result = Environment().perform_render(template, {}, None, entry, data)
     assert not result.success
     assert "report" in caplog.text
     assert "example.j2:2" in caplog.text
     assert "missing" in caplog.text
-    assert data == {}
+    assert not data
 
 
 def test_template_syntax_error(caplog):
     """Show the source location even when loading fails before rendering."""
-    with scoped_environment() as env:
-        with injected_content("templates/test.md.j2") as source:
-            source.write("first line\n{% broken %}\n")
-            source.flush()
-            assert not env.render("test.md").success
+    with (
+        scoped_environment() as env,
+        injected_content("templates/test.md.j2") as source,
+    ):
+        source.write("first line\n{% broken %}\n")
+        source.flush()
+        assert not env.render("test.md").success
     assert "test.md.j2:2" in caplog.text
     assert "broken" in caplog.text
