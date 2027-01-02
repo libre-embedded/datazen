@@ -3,7 +3,7 @@ datazen - Top-level APIs for loading and interacting with configuration data.
 """
 
 # built-in
-from typing import Iterable
+from collections.abc import Iterable
 
 # third-party
 from vcorelib.dict import GenericStrDict

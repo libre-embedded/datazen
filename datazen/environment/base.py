@@ -7,7 +7,7 @@ from collections import defaultdict
 import logging
 import os
 import threading
-from typing import List, NamedTuple
+from typing import NamedTuple
 
 # third-party
 from vcorelib.dict import GenericStrDict
@@ -51,7 +51,7 @@ class TaskResult(NamedTuple):
         assert isinstance(other, (TaskResult, tuple))
         return bool(self.success == other[0] and self.fresh == other[1])
 
-    def with_time(self, time_ns: int) -> "TaskResult":
+    def with_time(self, time_ns: int) -> TaskResult:
         """Create a new result from this one, with the time set."""
         return TaskResult(self.success, self.fresh, time_ns)
 
@@ -82,13 +82,16 @@ def dep_slug_unwrap(slug: str, default_op: str) -> Task:
     return result
 
 
+LOG = logging.getLogger(__name__)
+
+
 class BaseEnvironment:
     """The base class for environment loading-and-storing management."""
 
     def __init__(
         self,
         default_ns: str = ROOT_NAMESPACE,
-        logger: logging.Logger = logging.getLogger(__name__),
+        logger: logging.Logger = LOG,
         newline: str = os.linesep,
         **_,
     ) -> None:
@@ -124,7 +127,7 @@ class BaseEnvironment:
 
     def get_to_load(
         self, dir_type: DataType, name: str = ROOT_NAMESPACE
-    ) -> List[Pathlike]:
+    ) -> list[Pathlike]:
         """Proxy for a namespace's get_to_load."""
 
         return self.namespaces[name].get_to_load(dir_type)
@@ -144,7 +147,7 @@ class BaseEnvironment:
     def update_load_state(
         self,
         dir_type: DataType,
-        to_load: List[Pathlike],
+        to_load: list[Pathlike],
         name: str = ROOT_NAMESPACE,
     ) -> int:
         """Proxy for update_load_state for a namespace."""
@@ -168,7 +171,7 @@ class BaseEnvironment:
     def add_dirs(
         self,
         dir_type: DataType,
-        dir_paths: List[str],
+        dir_paths: list[str],
         rel_path: str = ".",
         name: str = ROOT_NAMESPACE,
         allow_dup: bool = False,

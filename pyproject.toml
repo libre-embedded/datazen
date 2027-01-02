@@ -4,10 +4,10 @@ build-backend = "setuptools.build_meta:__legacy__"
 
 [project]
 name = "datazen"
-version = "3.2.4"
+version = "3.2.5"
 description = "Compile and render schema-validated configuration data."
 readme = "README.md"
-requires-python = ">=3.13"
+requires-python = ">=3.15"
 license = "MIT"
 license-files = ["LICENSE"]
 authors = [
@@ -17,10 +17,8 @@ maintainers = [
   {name = "Libre Embedded", email = "vaughn@libre-embedded.com"}
 ]
 classifiers = [
-  "Programming Language :: Python :: 3.13",
-  "Programming Language :: Python :: 3.14",
+  "Programming Language :: Python :: 3.15",
   "Operating System :: Microsoft :: Windows",
-  "Operating System :: MacOS",
   "Operating System :: POSIX :: Linux",
   "Operating System :: Unix",
   "Development Status :: 5 - Production/Stable"
@@ -46,3 +44,6 @@ test = [
 
 [project.scripts]
 dz = "datazen.entry:main"
+
+[tool.ruff.lint]
+ignore = ["I001", "RUF013"]

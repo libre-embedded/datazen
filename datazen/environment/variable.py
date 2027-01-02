@@ -4,7 +4,6 @@ datazen - A child class for adding variable-data loading capabilities to the
 """
 
 # built-in
-from typing import List
 
 # third-party
 from vcorelib.io.types import LoadResult
@@ -49,7 +48,7 @@ class VariableEnvironment(BaseEnvironment):
 
     def add_variable_dirs(
         self,
-        dir_paths: List[str],
+        dir_paths: list[str],
         rel_path: str = ".",
         name: str = ROOT_NAMESPACE,
         allow_dup: bool = False,

@@ -2,9 +2,10 @@
 datazen - APIs for working with file paths.
 """
 
+from collections.abc import Iterator
+
 # built-in
 import os
-from typing import Iterator, List, Tuple
 
 # third-party
 from vcorelib.dict import GenericStrDict
@@ -15,7 +16,7 @@ FMT_CLOSE = "}"
 EXCLUDES = [".git", ".svn", ".gitignore"]
 
 
-def get_path_list(root: Pathlike, current: Pathlike) -> List[str]:
+def get_path_list(root: Pathlike, current: Pathlike) -> list[str]:
     """
     From a root directory and a child path, compute the list of directories,
     in order, mapping the root to the child.
@@ -100,7 +101,7 @@ def unflatten_dict(data: GenericStrDict, delim: str = ".") -> GenericStrDict:
 
 
 def advance_dict_by_path(
-    path_list: List[str], data: GenericStrDict
+    path_list: list[str], data: GenericStrDict
 ) -> GenericStrDict:
     """
     Given a dictionary and a list of directory names, return the child
@@ -132,8 +133,8 @@ def resolve_dir(data: str, rel_base: str = "") -> str:
 
 
 def walk_with_excludes(
-    path: Pathlike, excludes: List[str] = None
-) -> Iterator[Tuple[str, List[str], List[str]]]:
+    path: Pathlike, excludes: list[str] = None
+) -> Iterator[tuple[str, list[str], list[str]]]:
     """
     Behaves like os.walk but attempts to skip iterations that would enter
     directories we want to exclude (and thus not traverse).

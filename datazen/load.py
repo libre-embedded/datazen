@@ -4,10 +4,11 @@ datazen - APIs for loading data from directory trees.
 
 # built-in
 from collections import defaultdict
+from collections.abc import Iterator
 from contextlib import contextmanager
 import logging
 import os
-from typing import Any, Dict, Iterator, List, NamedTuple, Optional, Tuple, cast
+from typing import Any, NamedTuple, cast
 
 # third-party
 from vcorelib.dict import GenericStrDict
@@ -33,8 +34,8 @@ class LoadedFiles(NamedTuple):
     this information loaded from a cache).
     """
 
-    files: Optional[List[str]] = None
-    file_data: Optional[Dict[str, GenericStrDict]] = None
+    files: list[str] | None = None
+    file_data: dict[str, GenericStrDict] | None = None
 
 
 DEFAULT_LOADS = LoadedFiles()
@@ -85,10 +86,9 @@ def meld_and_resolve(
 
     # meld the data
     global_add_success: bool = False
-    if globals_added:
-        if GLOBAL_KEY not in variables:
-            variables[GLOBAL_KEY] = variables_root[GLOBAL_KEY]
-            global_add_success = True
+    if globals_added and GLOBAL_KEY not in variables:
+        variables[GLOBAL_KEY] = variables_root[GLOBAL_KEY]
+        global_add_success = True
 
     result = load_raw_resolve(
         path, variables, data_dict, expect_overwrite, is_template, **kwargs
@@ -136,7 +136,7 @@ def load_dir(
         # extend the provided list of files that were newly loaded, or at
         # least have new content
         new = load_files(
-            cast(List[Pathlike], files),
+            cast(list[Pathlike], files),
             root,
             (
                 advance_dict_by_path(path_list, existing_data),
@@ -184,13 +184,13 @@ def load_dir_only(
 
 
 def load_files(
-    file_paths: List[Pathlike],
+    file_paths: list[Pathlike],
     root: str,
-    meld_data: Tuple[GenericStrDict, GenericStrDict, bool],
-    hashes: Dict[str, GenericStrDict] = None,
+    meld_data: tuple[GenericStrDict, GenericStrDict, bool],
+    hashes: dict[str, GenericStrDict] = None,
     expect_overwrite: bool = False,
     are_templates: bool = True,
-) -> Tuple[List[str], int]:
+) -> tuple[list[str], int]:
     """
     Load files into a dictionary and return a list of the files that are
     new or had hash mismatches.

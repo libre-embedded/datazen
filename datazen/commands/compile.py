@@ -5,7 +5,6 @@ datazen - A command implementation for compiling configuration data and
 
 # built-in
 import logging
-from typing import List
 
 # third-party
 from vcorelib.paths import get_file_ext
@@ -18,9 +17,9 @@ LOG = logging.getLogger(__name__)
 
 
 def cmd_compile(
-    config_dirs: List[str],
-    schema_dirs: List[str],
-    variable_dirs: List[str],
+    config_dirs: list[str],
+    schema_dirs: list[str],
+    variable_dirs: list[str],
     output_file_path: str,
     logger: logging.Logger = LOG,
 ) -> bool:

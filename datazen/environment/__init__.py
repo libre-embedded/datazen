@@ -7,7 +7,6 @@ from copy import copy, deepcopy
 import logging
 import os
 import threading
-from typing import Dict, List
 
 # third-party
 from vcorelib.dict import GenericStrDict
@@ -24,15 +23,15 @@ class EnvironmentNamespace:
     def __init__(self, name: str):
         """Base constructor."""
 
-        self.directories: Dict[DataType, List[GenericStrDict]] = {}
+        self.directories: dict[DataType, list[GenericStrDict]] = {}
         for dtype in DataType:
             self.directories[dtype] = []
 
-        self.data: Dict[DataType, GenericStrDict] = {}
+        self.data: dict[DataType, GenericStrDict] = {}
         for dtype in DataType:
             self.data[dtype] = {}
 
-        self.data_clone_strategy: Dict[DataType, GenericStrDict] = {
+        self.data_clone_strategy: dict[DataType, GenericStrDict] = {
             DataType.CONFIG: {"should": True, "method": deepcopy},
             DataType.SCHEMA: {"should": True, "method": deepcopy},
             DataType.SCHEMA_TYPES: {"should": False},
@@ -44,7 +43,7 @@ class EnvironmentNamespace:
         self.lock = threading.Lock()
         self.logger = logging.getLogger(f"namespace.{name}")
 
-    def get_to_load(self, dir_type: DataType) -> List[Pathlike]:
+    def get_to_load(self, dir_type: DataType) -> list[Pathlike]:
         """
         Build a list of the yet-to-be-loaded directories for a given data
         type.
@@ -75,7 +74,7 @@ class EnvironmentNamespace:
             self.unload(key)
 
     def update_load_state(
-        self, dir_type: DataType, to_load: List[Pathlike]
+        self, dir_type: DataType, to_load: list[Pathlike]
     ) -> int:
         """
         Update the load states of directories in 'to_load' for a given
@@ -143,7 +142,7 @@ class EnvironmentNamespace:
     def add_dirs(
         self,
         dir_type: DataType,
-        dir_paths: List[str],
+        dir_paths: list[str],
         rel_path: str = ".",
         allow_dup: bool = False,
     ) -> int:

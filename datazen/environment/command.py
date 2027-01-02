@@ -7,7 +7,6 @@ from collections import defaultdict
 import logging
 import os
 import subprocess
-from typing import List
 
 # third-party
 from vcorelib.dict import GenericStrDict
@@ -35,13 +34,13 @@ class CommandEnvironment(TaskEnvironment):
         entry: GenericStrDict,
         _: str,
         __: GenericStrDict = None,
-        deps_changed: List[str] = None,
+        deps_changed: list[str] = None,
         logger: logging.Logger = LOG,
     ) -> TaskResult:
         """Perform the command specified by the entry."""
 
         cmd = []
-        if "arguments" in entry and entry["arguments"]:
+        if entry.get("arguments"):
             cmd += entry["arguments"]
 
         if entry["name"] not in self.task_data["commands"]:
@@ -72,7 +71,9 @@ class CommandEnvironment(TaskEnvironment):
 
         program, args = reconcile_platform(program, cmd)
         with log_time(logger, "Running '%s' with args: %s.", program, args):
-            result = subprocess.run([program] + args, capture_output=True)
+            result = subprocess.run(
+                [program] + args, capture_output=True, check=False
+            )
 
         task_data[entry["name"]] = defaultdict(str)
         data = task_data[entry["name"]]

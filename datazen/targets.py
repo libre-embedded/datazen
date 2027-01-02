@@ -4,7 +4,7 @@ datazen - An interface for parsing and matching targets.
 
 # built-in
 from copy import deepcopy
-from typing import Any, Dict, List, Tuple
+from typing import Any
 
 # third-party
 from vcorelib.dict import GenericStrDict, merge
@@ -19,15 +19,15 @@ from datazen.paths import (
 
 
 def parse_targets(
-    targets: List[GenericStrDict],
-) -> Tuple[Dict[str, GenericStrDict], Dict[str, GenericStrDict]]:
+    targets: list[GenericStrDict],
+) -> tuple[dict[str, GenericStrDict], dict[str, GenericStrDict]]:
     """
     From a list of target structures, parse them into a dictionary with keys
     as target names and data initialization to support future interaction.
     """
 
-    literals: Dict[str, GenericStrDict] = {}
-    patterns: Dict[str, GenericStrDict] = {}
+    literals: dict[str, GenericStrDict] = {}
+    patterns: dict[str, GenericStrDict] = {}
 
     for target in targets:
         data: GenericStrDict = {"data": target}
@@ -44,14 +44,14 @@ def parse_targets(
 
 
 def resolve_target_list(
-    target_list: List[Any], match_data: Substitutions
-) -> List[Any]:
+    target_list: list[Any], match_data: Substitutions
+) -> list[Any]:
     """
     Resovle matched-target data into a list form of target data from a
     manifest.
     """
 
-    result: List[Any] = []
+    result: list[Any] = []
 
     for value in target_list:
         if isinstance(value, dict):

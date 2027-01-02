@@ -4,7 +4,6 @@ datazen - An environment extension that exposes compilation capabilities.
 
 # built-in
 import logging
-from typing import List
 
 # third-party
 from vcorelib.dict import GenericStrDict, merge_dicts
@@ -36,7 +35,7 @@ class CompileEnvironment(TaskEnvironment):
         entry: GenericStrDict,
         namespace: str,
         dep_data: GenericStrDict = None,
-        deps_changed: List[str] = None,
+        deps_changed: list[str] = None,
         logger: logging.Logger = LOG,
     ) -> TaskResult:
         """Perform the compilation specified by the entry."""
@@ -91,7 +90,7 @@ class CompileEnvironment(TaskEnvironment):
             logger.debug("compile '%s' satisfied, skipping", entry["name"])
             return TaskResult(True, False)
 
-        mode = "a" if "append" in entry and entry["append"] else "w"
+        mode = "a" if entry.get("append") else "w"
         with open(path, mode, encoding="utf-8") as out_file:
             if "key" in entry:
                 data = data.get(str(entry["key"]), {})

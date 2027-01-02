@@ -1,14 +1,19 @@
 ---
-e:
-  e: e
+json: json
 f:
   f: f
-b:
+c:
   a: a
   b: b
   c: c
 d:
   d: d
+e:
+  e: e
+b:
+  a: a
+  b: b
+  c: c
 yaml: yaml
 top_list:
   - d
@@ -27,16 +32,10 @@ a:
   a: a
   b: b
   c: c
-json: json
-c:
-  a: a
-  b: b
-  c: c
 empty:
   a:
     a:
       a: a
-yaml2: yaml
 json2: json
 custom:
   a:
@@ -71,3 +70,4 @@ custom:
       c:
         - test1
         - test2
+yaml2: yaml

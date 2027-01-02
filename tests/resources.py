@@ -2,12 +2,14 @@
 datazen - An interface for retrieving and interacting with test data.
 """
 
+from collections.abc import Iterator
+
 # built-in
 from contextlib import contextmanager, suppress
 import os
 from pathlib import Path
 from tempfile import NamedTemporaryFile, TemporaryDirectory
-from typing import Iterator, List, TextIO
+from typing import TextIO
 
 # third-party
 from git import Repo
@@ -98,25 +100,25 @@ def injected_content(
             resource.write(contents)
 
 
-def get_test_configs(valid: bool = True) -> List[str]:
+def get_test_configs(valid: bool = True) -> list[str]:
     """Locate test-configuration-data root."""
 
     return [get_resource("configs", valid)]
 
 
-def get_test_schemas(valid: bool = True) -> List[str]:
+def get_test_schemas(valid: bool = True) -> list[str]:
     """Locate test-schema root."""
 
     return [get_resource("schemas", valid)]
 
 
-def get_test_templates(valid: bool = True) -> List[str]:
+def get_test_templates(valid: bool = True) -> list[str]:
     """Locate test-template root."""
 
     return [get_resource("templates", valid)]
 
 
-def get_test_variables(valid: bool = True) -> List[str]:
+def get_test_variables(valid: bool = True) -> list[str]:
     """Locate test-variables root."""
 
     return [get_resource("variables", valid)]

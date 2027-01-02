@@ -3,10 +3,9 @@ datazen - Top-level APIs for loading and interacting with schema definitions.
 """
 
 # built-in
-from collections.abc import Mapping
+from collections.abc import Iterable, Iterator, Mapping
 from contextlib import contextmanager
 import logging
-from typing import Dict, Iterable, Iterator, List, Type
 
 # third-party
 from cerberus import rules_set_registry
@@ -26,7 +25,7 @@ def load(
     directories: Iterable[Pathlike],
     require_all: bool = True,
     loads: LoadedFiles = DEFAULT_LOADS,
-    cls: Type[SchemaMap] = CerberusSchemaMap,
+    cls: type[SchemaMap] = CerberusSchemaMap,
 ) -> SchemaMap:
     """Load schemas from a list of directories."""
 
@@ -44,7 +43,7 @@ def load(
 
 
 def add_global_schemas(
-    schema_data: Dict[str, GenericStrDict], logger: logging.Logger = LOG
+    schema_data: dict[str, GenericStrDict], logger: logging.Logger = LOG
 ) -> None:
     """Add schema-type registrations, globally."""
 
@@ -54,7 +53,7 @@ def add_global_schemas(
 
 
 def remove_global_schemas(
-    schema_data: Dict[str, GenericStrDict], logger: logging.Logger = LOG
+    schema_data: dict[str, GenericStrDict], logger: logging.Logger = LOG
 ) -> None:
     """Remove schema-type registrations by key name."""
 
@@ -66,12 +65,12 @@ def remove_global_schemas(
 
 
 def load_types(
-    directories: List[Pathlike],
+    directories: list[Pathlike],
     loads: LoadedFiles = DEFAULT_LOADS,
-) -> Dict[str, GenericStrDict]:
+) -> dict[str, GenericStrDict]:
     """Load schema types and optionally register them."""
 
-    schema_data: Dict[str, GenericStrDict] = {}
+    schema_data: dict[str, GenericStrDict] = {}
 
     # load raw data
     for directory in directories:
@@ -80,7 +79,7 @@ def load_types(
 
 
 def validate(
-    schema_data: Dict[str, Schema],
+    schema_data: dict[str, Schema],
     data: GenericStrDict,
     logger: logging.Logger = LOG,
 ) -> bool:
@@ -107,7 +106,7 @@ def validate(
                 return False
 
     # warn if anything wasn't validated
-    for item in data.keys():
+    for item in data:
         if item not in schema_data:
             logger.warning("no schema for '%s', not validating", item)
 
@@ -116,7 +115,7 @@ def validate(
 
 @contextmanager
 def inject_custom_schemas(
-    schema_data: Dict[str, GenericStrDict],
+    schema_data: dict[str, GenericStrDict],
     should_inject: bool = True,
     logger: logging.Logger = LOG,
 ) -> Iterator[None]:

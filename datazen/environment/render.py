@@ -5,7 +5,7 @@ datazen - An environment extension that exposes rendering capabilities.
 # built-in
 import logging
 import os
-from typing import Dict, List, Optional, cast
+from typing import cast
 
 # third-party
 import jinja2
@@ -107,8 +107,8 @@ class RenderEnvironment(TaskEnvironment):
     def perform_render(
         self,
         template: jinja2.Template,
-        all_templates: Dict[str, jinja2.Template],
-        path: Optional[str],
+        all_templates: dict[str, jinja2.Template],
+        path: str | None,
         entry: GenericStrDict,
         data: GenericStrDict = None,
         logger: logging.Logger = LOG,
@@ -139,10 +139,7 @@ class RenderEnvironment(TaskEnvironment):
             # determine if the caller wanted a dynamic fingerprint or not,
             # if an indent is set, also disable it
             dynamic = True
-            if (
-                "no_dynamic_fingerprint" in entry
-                and entry["no_dynamic_fingerprint"]
-            ) or entry["indent"]:
+            if (entry.get("no_dynamic_fingerprint")) or entry["indent"]:
                 dynamic = False
 
             fprint = build_fingerprint(
@@ -181,7 +178,7 @@ class RenderEnvironment(TaskEnvironment):
     ) -> None:
         """Store data from the current render."""
 
-        if "as" in entry and entry["as"]:
+        if entry.get("as"):
             name_key = render_name_to_key(entry["name"])
             data[entry["as"]] = data[name_key]
             if entry["as"] != name_key:
@@ -193,7 +190,7 @@ class RenderEnvironment(TaskEnvironment):
         entry: GenericStrDict,
         namespace: str,
         dep_data: GenericStrDict = None,
-        deps_changed: List[str] = None,
+        deps_changed: list[str] = None,
         logger: logging.Logger = LOG,
     ) -> TaskResult:
         """Perform the render specified by the entry."""
@@ -210,7 +207,7 @@ class RenderEnvironment(TaskEnvironment):
         templates = self.cached_load_templates(namespace)
 
         temp_name = entry["name"]
-        if "key" in entry and entry["key"]:
+        if entry.get("key"):
             temp_name = entry["key"]
 
         if temp_name not in templates:

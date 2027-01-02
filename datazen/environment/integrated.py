@@ -6,7 +6,6 @@ datazen - A centralized store for runtime data.
 from collections import defaultdict
 import logging
 import os
-from typing import List
 
 # third-party
 from vcorelib.logging import log_time
@@ -43,14 +42,14 @@ class Environment(
             if "default_target" in data:
                 target = data["default_target"]
                 self.logger.info("using default target '%s'", target)
-            elif self.default in data and data[self.default]:
+            elif data.get(self.default):
                 target = data[self.default][0]["name"]
                 self.logger.info("resolving first target '%s'", target)
 
         slug = dep_slug_unwrap(target, self.default)
         return self.handle_task(slug[0], slug[1], should_cache=should_cache)
 
-    def execute_targets(self, targets: List[str]) -> bool:
+    def execute_targets(self, targets: list[str]) -> bool:
         """
         Execute a list of named targets and return whether or not the entire
         set was successful.
@@ -94,11 +93,14 @@ class Environment(
         return self.handle_task("commands", target)
 
 
+LOG = logging.getLogger(__name__)
+
+
 def from_manifest(
     manifest_path: str,
     newline: str = os.linesep,
     data_cache_name: str = "task_data",
-    logger: logging.Logger = logging.getLogger(__name__),
+    logger: logging.Logger = LOG,
 ) -> Environment:
     """Load an environment object from a schema definition on disk."""
 

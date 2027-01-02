@@ -5,7 +5,6 @@ datazen - A child class for adding configuration-data loading capabilities to
 
 # built-in
 import logging
-from typing import List
 
 # third-party
 from vcorelib.io.types import LoadResult
@@ -17,6 +16,8 @@ from datazen.enums import DataType
 from datazen.environment.schema import SchemaEnvironment
 from datazen.environment.variable import VariableEnvironment
 from datazen.load import DEFAULT_LOADS, LoadedFiles
+
+LOG = logging.getLogger(__name__)
 
 
 class ConfigEnvironment(VariableEnvironment, SchemaEnvironment):
@@ -38,7 +39,7 @@ class ConfigEnvironment(VariableEnvironment, SchemaEnvironment):
         sch_loads: LoadedFiles = DEFAULT_LOADS,
         sch_types_loads: LoadedFiles = DEFAULT_LOADS,
         name: str = ROOT_NAMESPACE,
-        logger: logging.Logger = logging.getLogger(__name__),
+        logger: logging.Logger = LOG,
         enforce_schemas: bool = True,
     ) -> LoadResult:
         """
@@ -86,7 +87,7 @@ class ConfigEnvironment(VariableEnvironment, SchemaEnvironment):
 
     def add_config_dirs(
         self,
-        dir_paths: List[str],
+        dir_paths: list[str],
         rel_path: str = ".",
         name: str = ROOT_NAMESPACE,
         allow_dup: bool = False,

@@ -5,11 +5,11 @@ datazen - A class for exposing the capability to run concrete tasks against
 
 # built-in
 from collections import defaultdict
+from collections.abc import Callable
 from copy import deepcopy
 import logging
 import os
 from time import perf_counter_ns
-from typing import Callable, Dict, List, Optional, Tuple
 
 # third-party
 from vcorelib.dict import GenericStrDict, merge
@@ -37,7 +37,7 @@ class TaskEnvironment(ManifestCacheEnvironment):
         entry: GenericStrDict,
         _: str,
         __: GenericStrDict = None,
-        ___: List[str] = None,
+        ___: list[str] = None,
         logger: logging.Logger = LOG,
     ) -> TaskResult:
         """Default handle for a potentially-unregistered operation."""
@@ -53,13 +53,13 @@ class TaskEnvironment(ManifestCacheEnvironment):
         """Add a notion of 'visited' targets to the environment data."""
 
         super().__init__(**kwargs)
-        self.visited: Dict[str, bool] = defaultdict(bool)
-        self.is_new: Dict[str, bool] = defaultdict(bool)
+        self.visited: dict[str, bool] = defaultdict(bool)
+        self.is_new: dict[str, bool] = defaultdict(bool)
         self.default = "noop"
-        self.handles: Dict[str, TaskFunction] = defaultdict(
+        self.handles: dict[str, TaskFunction] = defaultdict(
             lambda: self.valid_noop
         )
-        self.data_cache: Optional[TaskDataCache] = None
+        self.data_cache: TaskDataCache | None = None
 
     def init_cache(self, cache_dir: str) -> None:
         """Initialize the task-data cache."""
@@ -115,7 +115,7 @@ class TaskEnvironment(ManifestCacheEnvironment):
                 self.write_cache()
 
     def push_dep(
-        self, dep: str, task_stack: List[Task], curr_target: str
+        self, dep: str, task_stack: list[Task], curr_target: str
     ) -> None:
         """Push a dependency onto a stack if they need to be resolved."""
 
@@ -127,7 +127,7 @@ class TaskEnvironment(ManifestCacheEnvironment):
 
     def get_dep_data(
         self,
-        dep_list: List[str],
+        dep_list: list[str],
         logger: logging.Logger = LOG,
     ) -> GenericStrDict:
         """
@@ -152,10 +152,10 @@ class TaskEnvironment(ManifestCacheEnvironment):
     def already_satisfied(
         self,
         target: str,
-        output_path: Optional[str],
-        load_deps: List[str],
-        deps_changed: List[str] = None,
-        load_checks: Dict[str, List[str]] = None,
+        output_path: str | None,
+        load_deps: list[str],
+        deps_changed: list[str] = None,
+        load_checks: dict[str, list[str]] = None,
         logger: logging.Logger = LOG,
     ) -> bool:
         """
@@ -186,11 +186,11 @@ class TaskEnvironment(ManifestCacheEnvironment):
 
     def resolve_dependencies(
         self,
-        dep_list: List[str],
-        task_stack: List[Task],
+        dep_list: list[str],
+        task_stack: list[Task],
         target: str,
         logger: logging.Logger = LOG,
-    ) -> Tuple[bool, GenericStrDict, List[str]]:
+    ) -> tuple[bool, GenericStrDict, list[str]]:
         """
         Execute the entire chain of dependencies for a task, return the
         aggregate result as a boolean as well as the dependency data and which
@@ -236,7 +236,7 @@ class TaskEnvironment(ManifestCacheEnvironment):
         self,
         key_name: str,
         target: str,
-        task_stack: List[Task] = None,
+        task_stack: list[Task] = None,
         should_cache: bool = True,
     ) -> TaskResult:
         """
@@ -306,7 +306,7 @@ class TaskEnvironment(ManifestCacheEnvironment):
         return result
 
 
-def get_dep_list(entry: GenericStrDict) -> List[str]:
+def get_dep_list(entry: GenericStrDict) -> list[str]:
     """From task data, build a list of task dependencies."""
 
     result = []

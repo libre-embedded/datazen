@@ -4,7 +4,6 @@ datazen - A target-type for grouping other target-tasks together.
 
 # built-in
 import logging
-from typing import List
 
 # third-party
 from vcorelib.dict import GenericStrDict
@@ -12,6 +11,8 @@ from vcorelib.dict import GenericStrDict
 # internal
 from datazen.environment.base import TaskResult
 from datazen.environment.task import TaskEnvironment
+
+LOG = logging.getLogger(__name__)
 
 
 class GroupEnvironment(TaskEnvironment):
@@ -28,8 +29,8 @@ class GroupEnvironment(TaskEnvironment):
         entry: GenericStrDict,
         _: str,
         dep_data: GenericStrDict = None,
-        deps_changed: List[str] = None,
-        logger: logging.Logger = logging.getLogger(__name__),
+        deps_changed: list[str] = None,
+        logger: logging.Logger = LOG,
     ) -> TaskResult:
         """Stub task to group other tasks."""
 
