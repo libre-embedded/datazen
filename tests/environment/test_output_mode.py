@@ -20,7 +20,7 @@ def test_output_mode_schema(operation):
     for mode in ("755", "0755", "0000", "0640"):
         entry = {"name": "a", "output_mode": mode}
         assert validate_manifest({operation: [entry]})
-    for mode in (755, "888", "4755", "75", "-1", "rwx"):
+    for mode in (755, "888", "4755", "75", "-1", "rwx"):  # type: ignore
         entry = {"name": "a", "output_mode": mode}
         assert not validate_manifest({operation: [entry]})
 
