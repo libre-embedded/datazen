@@ -145,7 +145,8 @@ entries:
       a generated script executable on POSIX. As with compiles, only the
       three read/write/execute digits are accepted, with an optional leading
       zero. Permissions are reapplied on cache hits. On Windows, only the
-      read-only flag can be changed. A render with `no_file: true` skips this step.
+      read-only flag can be changed. A render with `no_file: true` skips this
+      step.
     content: |
       renders:
         type: list
