@@ -5,7 +5,7 @@ datazen - A class for adding manifest-loading to environments.
 # built-in
 import logging
 import os
-from typing import List, Tuple, Type, cast
+from typing import cast
 
 # third-party
 from vcorelib.dict import GenericDict, GenericStrDict, merge_dicts
@@ -52,7 +52,7 @@ def set_output_dir(
     data["output_dir"] = out_dir
 
 
-def update_path_relativity(path_strs: List[str], rel_path: str) -> None:
+def update_path_relativity(path_strs: list[str], rel_path: str) -> None:
     """
     For a list of paths, if paths aren't absolute, apply the provided relative
     path to the beginning of the path.
@@ -67,8 +67,8 @@ class ManifestEnvironment(ConfigEnvironment, TemplateEnvironment):
     A wrapper for the manifest-loading implementations of an environment.
     """
 
-    targets_with_paths = ["compiles", "renders"]
-    path_fields = [
+    targets_with_paths = ["compiles", "renders"]  # noqa: RUF012
+    path_fields = [  # noqa: RUF012
         "configs",
         "schemas",
         "schema_types",
@@ -146,9 +146,9 @@ class ManifestEnvironment(ConfigEnvironment, TemplateEnvironment):
         path: str,
         manifest_dir: str,
         params: GenericDict,
-        files: List[str],
+        files: list[str],
         logger: logging.Logger = LOG,
-    ) -> Tuple[GenericStrDict, bool]:
+    ) -> tuple[GenericStrDict, bool]:
         """
         Load a manifest recursively by resolving includes and merging the
         results.
@@ -220,7 +220,7 @@ class ManifestEnvironment(ConfigEnvironment, TemplateEnvironment):
         manifest_dir = os.path.dirname(path)
         self.manifest["path"] = path
         self.manifest["dir"] = manifest_dir
-        files: List[str] = []
+        files: list[str] = []
         self.manifest["data"], loaded = self.load_manifest_reent(
             path, manifest_dir, {}, files, logger
         )
@@ -254,7 +254,7 @@ class ManifestEnvironment(ConfigEnvironment, TemplateEnvironment):
 
 def get_manifest_schema(
     require_all: bool = True,
-    cls: Type[Schema] = CerberusSchema,
+    cls: type[Schema] = CerberusSchema,
 ) -> Schema:
     """Load the schema for manifest from the package."""
 

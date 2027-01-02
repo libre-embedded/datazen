@@ -4,7 +4,6 @@ datazen - Reading and writing a known header signature to output files.
 
 # built-in
 import os
-from typing import List, Tuple
 
 # third-party
 from vcorelib.paths import str_md5_hex
@@ -17,7 +16,7 @@ BARRIER = "="
 
 def get_comment_data(
     file_data: str, dynamic: bool = True
-) -> List[Tuple[str, str]]:
+) -> list[tuple[str, str]]:
     """
     Get tuples (key-value pairs) of data to write into the file fingerprint.
     """
@@ -37,7 +36,7 @@ def get_comment_data(
     return resolved
 
 
-def apply_barriers(comment_lines: List[str], char: str) -> None:
+def apply_barriers(comment_lines: list[str], char: str) -> None:
     """
     Optionally add decoration to the comment lines by adding a barrier at
     the beginning and end.
@@ -51,7 +50,7 @@ def apply_barriers(comment_lines: List[str], char: str) -> None:
 
 
 def resolve_encapsulation(
-    comment_lines: List[str], file_ext: str, newline: str = os.linesep
+    comment_lines: list[str], file_ext: str, newline: str = os.linesep
 ) -> str:
     """
     Turn the requested line data into something that can be embedded in the

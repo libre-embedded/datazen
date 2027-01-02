@@ -4,7 +4,7 @@ datazen - Orchestrates the "parameterized target" capability.
 
 # built-in
 import logging
-from typing import Dict, List, Optional, Tuple, cast
+from typing import cast
 
 # third-party
 from vcorelib.dict import GenericStrDict
@@ -13,6 +13,8 @@ from vcorelib.target import Substitutions
 # internal
 from datazen.targets import parse_targets, resolve_target_data
 
+LOG = logging.getLogger(__name__)
+
 
 class TargetResolver:
     """
@@ -20,13 +22,11 @@ class TargetResolver:
     definitions.
     """
 
-    def __init__(
-        self, logger: logging.Logger = logging.getLogger(__name__)
-    ) -> None:
+    def __init__(self, logger: logging.Logger = LOG) -> None:
         """Constuct a new target resolver."""
 
-        self.literals: Dict[str, GenericStrDict] = {}
-        self.patterns: Dict[str, GenericStrDict] = {}
+        self.literals: dict[str, GenericStrDict] = {}
+        self.patterns: dict[str, GenericStrDict] = {}
         self.logger = logger
 
     def clear(self) -> None:
@@ -36,7 +36,7 @@ class TargetResolver:
 
         self.literals = {}
 
-    def get_target(self, group: str, name: str) -> Optional[GenericStrDict]:
+    def get_target(self, group: str, name: str) -> GenericStrDict | None:
         """
         Attempt to get a literal target from what has been loaded so far.
         """
@@ -54,7 +54,7 @@ class TargetResolver:
             return None
 
         # attempt to match this target to any of our patterns for this group
-        matches: List[Tuple[GenericStrDict, Substitutions]] = []
+        matches: list[tuple[GenericStrDict, Substitutions]] = []
         for pattern in self.patterns[group].values():
             result = pattern["parsed"].evaluate(name)
             if result.matched:
@@ -84,7 +84,7 @@ class TargetResolver:
         self.literals[group][new_literal["name"]] = data
         return new_literal
 
-    def register_group(self, name: str, targets: List[GenericStrDict]) -> None:
+    def register_group(self, name: str, targets: list[GenericStrDict]) -> None:
         """
         From a name of a group that contains targets, initialize it by also
         providing its target datset.

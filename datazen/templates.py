@@ -2,9 +2,10 @@
 datazen - Top-level APIs for loading and interacting with templates.
 """
 
+from collections.abc import Iterable
+
 # built-in
 import os
-from typing import Dict, Iterable, Type
 
 # third-party
 import jinja2
@@ -24,11 +25,13 @@ def update_cache_primitives(dir_path: str, loads: LoadedFiles) -> None:
 
     for path in os.listdir(dir_path):
         fpath = os.path.abspath(os.path.join(dir_path, path))
-        if os.path.isfile(fpath):
-            if loads.file_data is not None:
-                if set_file_hash(loads.file_data, fpath):
-                    assert loads.files is not None
-                    loads.files.append(fpath)
+        if (
+            os.path.isfile(fpath)
+            and loads.file_data is not None
+            and set_file_hash(loads.file_data, fpath)
+        ):
+            assert loads.files is not None
+            loads.files.append(fpath)
 
 
 def environment(
@@ -36,7 +39,7 @@ def environment(
     autoescape_kwargs: GenericStrDict = None,
     lstrip_blocks: bool = True,
     trim_blocks: bool = True,
-    undefined: Type[jinja2.Undefined] = jinja2.StrictUndefined,
+    undefined: type[jinja2.Undefined] = jinja2.StrictUndefined,
     **kwargs,
 ) -> jinja2.Environment:
     """Create a jinja environment with some sane defaults."""
@@ -57,7 +60,7 @@ def environment(
 def load(
     template_dirs: Iterable[Pathlike],
     loads: LoadedFiles = DEFAULT_LOADS,
-) -> Dict[str, jinja2.Template]:
+) -> dict[str, jinja2.Template]:
     """
     Load jinja2 templates from a list of directories where templates can be
     found.

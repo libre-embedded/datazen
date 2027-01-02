@@ -7,7 +7,6 @@ from io import StringIO
 import logging
 import os
 from pathlib import Path
-from typing import Tuple
 
 # third-party
 from vcorelib.dict import GenericStrDict
@@ -53,7 +52,7 @@ def str_compile(
 
 def get_compile_output(
     entry: GenericStrDict, default_type: str = DEFAULT_TYPE
-) -> Tuple[str, str]:
+) -> tuple[str, str]:
     """
     Determine the output path and type of a compile target, from the target's
     data.

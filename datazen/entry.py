@@ -1,7 +1,7 @@
 # =====================================
 # generator=datazen
 # version=3.2.4
-# hash=ddc22a7c2652d6bdbd6549d6f20a898e
+# hash=dcb5e597e4544922c7ecaca4929044b2
 # =====================================
 
 """
@@ -23,7 +23,7 @@ from datazen import DESCRIPTION, VERSION
 from datazen.app import add_app_args, entry
 
 
-def main(argv: list[str] = None) -> int:
+def main(argv: list[str] | None = None) -> int:
     """Program entry-point."""
 
     result = 0

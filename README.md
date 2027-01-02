@@ -2,11 +2,11 @@
     =====================================
     generator=datazen
     version=3.2.4
-    hash=253c0964ea2445c99cbcbc8c0d0210a1
+    hash=66261638059e0832cb43dd6b010590e9
     =====================================
 -->
 
-# datazen ([3.2.4](https://pypi.org/project/datazen/))
+# datazen ([3.2.5](https://pypi.org/project/datazen/))
 
 [![python](https://img.shields.io/pypi/pyversions/datazen.svg)](https://pypi.org/project/datazen/)
 ![Build Status](https://github.com/libre-embedded/datazen/workflows/Python%20Package/badge.svg)
@@ -24,15 +24,13 @@ Consider [sponsoring development](https://github.com/sponsors/libre-embedded).
 
 This package is tested with the following Python minor versions:
 
-* [`python3.13`](https://docs.python.org/3.13/)
-* [`python3.14`](https://docs.python.org/3.14/)
+* [`python3.15`](https://docs.python.org/3.15/)
 
 ## Platform Support
 
 This package is tested on the following platforms:
 
 * `ubuntu-latest`
-* `macos-latest`
 * `windows-latest`
 
 # Introduction
@@ -60,7 +58,7 @@ templates, or just rendering final sets of serialized data.
 # Usage
 
 ```
-$ ./venv3.14/bin/dz -h
+$ ./venv3.15/bin/dz -h
 
 usage: dz [-h] [--version] [-v] [-q] [--curses] [--no-uvloop] [-C DIR]
           [--line-ending {unix,dos,unix}] [-m MANIFEST] [-c] [--sync] [-d]

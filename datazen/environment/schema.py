@@ -4,7 +4,6 @@ datazen - A child class for adding schema-data loading capabilities to the
 """
 
 # built-in
-from typing import List
 
 # third-party
 from vcorelib.dict import GenericStrDict
@@ -101,7 +100,7 @@ class SchemaEnvironment(BaseEnvironment):
 
     def add_schema_type_dirs(
         self,
-        dir_paths: List[str],
+        dir_paths: list[str],
         rel_path: str = ".",
         name: str = ROOT_NAMESPACE,
         allow_dup: bool = False,
@@ -117,7 +116,7 @@ class SchemaEnvironment(BaseEnvironment):
 
     def add_schema_dirs(
         self,
-        dir_paths: List[str],
+        dir_paths: list[str],
         rel_path: str = ".",
         name: str = ROOT_NAMESPACE,
         allow_dup: bool = False,

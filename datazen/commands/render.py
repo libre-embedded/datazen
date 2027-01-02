@@ -6,7 +6,6 @@ datazen - A command implementation for rendering configuration data (that has
 
 # built-in
 import logging
-from typing import List
 
 # third-party
 import jinja2
@@ -36,7 +35,7 @@ def str_render(
 
 
 def cmd_render(
-    template_dirs: List[str],
+    template_dirs: list[str],
     template_name: str,
     config_data_path: str,
     output_file_path: str,

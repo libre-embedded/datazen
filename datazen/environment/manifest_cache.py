@@ -5,7 +5,6 @@ datazen - A class for adding caching to the manifest-loading environment.
 # built-in
 import logging
 import os
-from typing import Dict, List, Optional
 
 # third-party
 import jinja2
@@ -43,9 +42,9 @@ class ManifestCacheEnvironment(ManifestEnvironment):
         """Extend the environment with a notion of the cache being loaded."""
 
         super().__init__(**kwargs)
-        self.cache: Optional[FileInfoCache] = None
-        self.aggregate_cache: Optional[FileInfoCache] = None
-        self.initial_cache: Optional[FileInfoCache] = None
+        self.cache: FileInfoCache | None = None
+        self.aggregate_cache: FileInfoCache | None = None
+        self.initial_cache: FileInfoCache | None = None
         self.manifest_changed = True
 
     def load_manifest_with_cache(
@@ -111,7 +110,7 @@ class ManifestCacheEnvironment(ManifestEnvironment):
             self.cache = copy_cache(self.initial_cache)
 
     def get_new_loaded(
-        self, types: List[str], load_checks: Dict[str, List[str]] = None
+        self, types: list[str], load_checks: dict[str, list[str]] = None
     ) -> int:
         """
         Compute the number of new files loaded (since the initial load)
@@ -177,7 +176,7 @@ class ManifestCacheEnvironment(ManifestEnvironment):
 
     def cached_load_templates(
         self, name: str = ROOT_NAMESPACE
-    ) -> Dict[str, jinja2.Template]:
+    ) -> dict[str, jinja2.Template]:
         """Load templates, proxied through the cache."""
 
         assert self.cache is not None

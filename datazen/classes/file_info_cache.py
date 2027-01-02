@@ -9,7 +9,7 @@ import logging
 import os
 import shutil
 import time
-from typing import Dict, List, cast
+from typing import cast
 
 # third-party
 from vcorelib.dict import GenericStrDict
@@ -41,7 +41,7 @@ class FileInfoCache:
         """Construct an empty cache or optionally load from a directory."""
 
         self.data: GenericStrDict = deepcopy(DATA_DEFAULT)
-        self.removed_data: Dict[str, List[str]] = defaultdict(list)
+        self.removed_data: dict[str, list[str]] = defaultdict(list)
         self.cache_dir: str = ""
         if cache_dir is not None:
             self.load(cache_dir)
@@ -83,10 +83,10 @@ class FileInfoCache:
 
         return not is_new
 
-    def get_loaded(self, sub_dir: str) -> List[str]:
+    def get_loaded(self, sub_dir: str) -> list[str]:
         """Get the cached, list of loaded files for a certain key."""
 
-        return cast(List[str], self.data["loaded"][sub_dir])
+        return cast(list[str], self.data["loaded"][sub_dir])
 
     def describe(self) -> None:
         """Describe this cache's contents for debugging purposes."""
@@ -234,7 +234,7 @@ def cmp_loaded_count(
 
 
 def cmp_loaded_count_from_set(
-    cache_a: FileInfoCache, cache_b: FileInfoCache, name: str, files: List[str]
+    cache_a: FileInfoCache, cache_b: FileInfoCache, name: str, files: list[str]
 ) -> int:
     """
     Count the number of files uniquely loaded to one cache but not the other.
@@ -253,8 +253,8 @@ def cmp_loaded_count_from_set(
 def cmp_total_loaded(
     cache_a: FileInfoCache,
     cache_b: FileInfoCache,
-    known_types: List[str],
-    load_checks: Dict[str, List[str]] = None,
+    known_types: list[str],
+    load_checks: dict[str, list[str]] = None,
     logger: logging.Logger = LOG,
 ) -> int:
     """
@@ -273,7 +273,7 @@ def cmp_total_loaded(
                     "%d changes detected for '%s' in '%s'",
                     iter_result,
                     known,
-                    list(str(rel(x)) for x in load_checks[known]),
+                    [str(rel(x)) for x in load_checks[known]],
                 )
             result += iter_result
         else:
@@ -285,7 +285,7 @@ def cmp_total_loaded(
 
 
 def sync_cache_data(
-    cache_data: GenericStrDict, removed_data: Dict[str, List[str]]
+    cache_data: GenericStrDict, removed_data: dict[str, list[str]]
 ) -> GenericStrDict:
     """
     Before writing a cache to disk we want to de-duplicate items in the loaded
@@ -300,13 +300,13 @@ def sync_cache_data(
 
 
 def remove_missing_hashed_files(
-    data: GenericStrDict, removed_data: Dict[str, List[str]]
+    data: GenericStrDict, removed_data: dict[str, list[str]]
 ) -> GenericStrDict:
     """Assign new hash data based on the files that are still present."""
 
-    for category in data.keys():
+    for category in data:
         new_data = {}
-        for filename in data[category].keys():
+        for filename in data[category]:
             if os.path.isfile(filename):
                 new_data[filename] = data[category][filename]
             elif filename not in removed_data[category]:

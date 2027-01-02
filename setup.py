@@ -1,7 +1,7 @@
 # =====================================
 # generator=datazen
 # version=3.2.4
-# hash=5b86edc77f1f54274dd21fa6561083c9
+# hash=a43fbd445717e0210021146eea682c14
 # =====================================
 
 """
@@ -11,7 +11,7 @@ datazen - Package definition for distribution.
 # third-party
 try:
     from setuptools_wrapper.setup import setup
-except (ImportError, ModuleNotFoundError):
+except ImportError, ModuleNotFoundError:
     from datazen_bootstrap.setup import setup  # type: ignore
 
 # internal
@@ -28,8 +28,7 @@ pkg_info = {
     "version": VERSION,
     "description": DESCRIPTION,
     "versions": [
-        "3.13",
-        "3.14",
+        "3.15",
     ],
 }
 setup(

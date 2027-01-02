@@ -4,11 +4,11 @@ datazen - An interface for managing on-disk data by loading it and making
 """
 
 # built-in
+from collections.abc import Iterator
 from contextlib import contextmanager
 import logging
 import os
 import threading
-from typing import Iterator
 
 # third-party
 from git import Repo
@@ -18,6 +18,8 @@ from vcorelib.dict import GenericStrDict, merge
 from datazen.compile import write_dir
 from datazen.load import load_dir_only
 from datazen.paths import EXCLUDES
+
+LOG = logging.getLogger(__name__)
 
 
 class DataRepository:
@@ -30,7 +32,7 @@ class DataRepository:
         self,
         root_dir: str,
         out_type: str = "yaml",
-        logger: logging.Logger = logging.getLogger(__name__),
+        logger: logging.Logger = LOG,
     ) -> None:
         """Construct a new data repository."""
 

@@ -4,7 +4,6 @@ datazen - A child class for adding template-loading capabilities to the
 """
 
 # built-in
-from typing import Dict, List
 
 # third-party
 import jinja2
@@ -27,7 +26,7 @@ class TemplateEnvironment(BaseEnvironment):
         self,
         template_loads: LoadedFiles = DEFAULT_LOADS,
         name: str = ROOT_NAMESPACE,
-    ) -> Dict[str, jinja2.Template]:
+    ) -> dict[str, jinja2.Template]:
         """Load templates, resolve any un-loaded template directories."""
 
         # determine directories that need to be loaded
@@ -46,7 +45,7 @@ class TemplateEnvironment(BaseEnvironment):
 
     def add_template_dirs(
         self,
-        dir_paths: List[str],
+        dir_paths: list[str],
         rel_path: str = ".",
         name: str = ROOT_NAMESPACE,
         allow_dup: bool = False,
