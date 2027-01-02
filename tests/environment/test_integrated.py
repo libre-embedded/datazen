@@ -5,6 +5,7 @@ datazen - Tests for the 'Environment' class.
 # built-in
 import os
 from pathlib import Path
+from tempfile import TemporaryDirectory
 from typing import cast
 
 # module under test
@@ -49,50 +50,56 @@ def test_bad_include():
     env.clean_cache()
 
 
-def test_root_relative(tmp_path: Path):
+def test_root_relative():
     """Resolve paths back to the root from each included manifest."""
 
-    nested = tmp_path / "includes" / "nested"
-    nested.mkdir(parents=True)
-    root = tmp_path / "manifest.yaml"
-    root.write_text(
-        'includes: ["{{ __root_relative__ }}/includes/child.yaml"]\n',
-        encoding="utf-8",
-    )
-    (nested.parent / "child.yaml").write_text(
-        'params: {shared: "{{ __root_relative__ }}/shared"}\n'
-        'includes: ["nested/leaf.yaml", "{{ shared }}/other.yaml"]\n',
-        encoding="utf-8",
-    )
-    (nested / "leaf.yaml").write_text(
-        'includes: ["{{ __root_relative__ }}/common.yaml"]\n',
-        encoding="utf-8",
-    )
-    (tmp_path / "common.yaml").write_text(
-        'params: {common: "{{ __root_relative__ }}"}\n', encoding="utf-8"
-    )
-    shared = tmp_path / "shared"
-    shared.mkdir()
-    (shared / "other.yaml").write_text(
-        'params: {other: "{{ __root_relative__ }}"}\n', encoding="utf-8"
-    )
+    with TemporaryDirectory() as tmp_path_str:
+        tmp_path = Path(tmp_path_str)
 
-    env = from_manifest(str(root))
-    assert env.get_valid()
-    assert env.manifest["data"]["params"] == {
-        "shared": "../shared",
-        "common": ".",
-        "other": "..",
-    }
+        nested = tmp_path / "includes" / "nested"
+        nested.mkdir(parents=True)
+        root = tmp_path / "manifest.yaml"
+        root.write_text(
+            'includes: ["{{ __root_relative__ }}/includes/child.yaml"]\n',
+            encoding="utf-8",
+        )
+        (nested.parent / "child.yaml").write_text(
+            'params: {shared: "{{ __root_relative__ }}/shared"}\n'
+            'includes: ["nested/leaf.yaml", "{{ shared }}/other.yaml"]\n',
+            encoding="utf-8",
+        )
+        (nested / "leaf.yaml").write_text(
+            'includes: ["{{ __root_relative__ }}/common.yaml"]\n',
+            encoding="utf-8",
+        )
+        (tmp_path / "common.yaml").write_text(
+            'params: {common: "{{ __root_relative__ }}"}\n', encoding="utf-8"
+        )
+        shared = tmp_path / "shared"
+        shared.mkdir()
+        (shared / "other.yaml").write_text(
+            'params: {other: "{{ __root_relative__ }}"}\n', encoding="utf-8"
+        )
+
+        env = from_manifest(str(root))
+        assert env.get_valid()
+        assert env.manifest["data"]["params"] == {
+            "shared": "../shared",
+            "common": ".",
+            "other": "..",
+        }
 
 
-def test_manifest_without_params(tmp_path: Path):
+def test_manifest_without_params():
     """A built-in parameter should not activate unrelated templates."""
 
-    root = tmp_path / "manifest.yaml"
-    root.write_text('default_target: "{{ literal }}"\n', encoding="utf-8")
-    env = from_manifest(str(root))
-    assert env.default_target() == "{{ literal }}"
+    with TemporaryDirectory() as tmp_path_str:
+        tmp_path = Path(tmp_path_str)
+
+        root = tmp_path / "manifest.yaml"
+        root.write_text('default_target: "{{ literal }}"\n', encoding="utf-8")
+        env = from_manifest(str(root))
+        assert env.default_target() == "{{ literal }}"
 
 
 def test_environment_from_manifest():

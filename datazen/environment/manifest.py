@@ -3,6 +3,7 @@ datazen - A class for adding manifest-loading to environments.
 """
 
 # built-in
+from contextlib import suppress
 import logging
 import os
 from typing import cast
@@ -160,11 +161,12 @@ class ManifestEnvironment(ConfigEnvironment, TemplateEnvironment):
 
         rel_path = os.path.dirname(path)
         root_dir = os.path.dirname(files[0])
-        try:
+
+        # Windows paths on different drives have no relative path.
+        root_relative = root_dir
+        with suppress(ValueError):
             root_relative = os.path.relpath(root_dir, rel_path)
-        except ValueError:
-            # Windows paths on different drives have no relative path.
-            root_relative = root_dir
+
         defaults = {"__root_relative__": root_relative.replace(os.sep, "/")}
 
         # load raw data
